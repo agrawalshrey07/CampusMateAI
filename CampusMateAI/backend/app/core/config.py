@@ -29,10 +29,16 @@ class Settings(BaseSettings):
 
     # API keys must be supplied via environment variables; never hardcode secrets.
     gemini_api_key: str = Field(default="")
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
-    college_notice_base_url: str = "https://example-college.edu/notices"
+    college_notice_base_url: str = "https://web.mitsgwalior.in/"
     request_timeout_seconds: int = 15
+
+    pdf_cache_dir: Path = Field(default_factory=lambda: BASE_DIR / "data" / "pdf_cache")
+    pdf_max_size_bytes: int = 15 * 1024 * 1024
+    pdf_revalidation_interval_hours: int = 24
+    pdf_revalidation_batch_size: int = 10
+    database_path: Path = Field(default_factory=lambda: BASE_DIR / "data" / "campusmate.db")
 
     @property
     def cors_origin_list(self) -> list[str]:

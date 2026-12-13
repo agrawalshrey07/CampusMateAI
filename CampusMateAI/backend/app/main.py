@@ -1,8 +1,20 @@
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
+from app.db.database import DatabaseManager
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Initialize backend resources such as the SQLite schema on startup."""
+    settings = get_settings()
+    DatabaseManager(settings.database_path).initialize()
+    yield
 
 
 def create_application() -> FastAPI:
@@ -18,6 +30,7 @@ def create_application() -> FastAPI:
         ),
         docs_url="/docs",
         redoc_url="/redoc",
+        lifespan=lifespan,
     )
 
     application.add_middleware(
